@@ -215,6 +215,13 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
 
 	commonArgs = append(commonArgs, "-l", filepath.Join(pb.config.FileListDir(), "Android.bp.list"))
 	invocationEnv := make(map[string]string)
+	// Optional liuqin host memory controls. Primary builders run under env -i,
+	// so explicitly forward Go runtime limits supplied by the build launcher.
+	for _, key := range []string{"GOMEMLIMIT", "GOGC", "GOMAXPROCS"} {
+		if value := os.Getenv(key); value != "" {
+			invocationEnv[key] = value
+		}
+	}
 	if pb.debugPort != "" {
 		//debug mode
 		commonArgs = append(commonArgs, "--delve_listen", pb.debugPort,
